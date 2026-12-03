@@ -18,6 +18,18 @@
   </p>
 </div>
 
+**The problem.** Coding agents silently cut the tool output you need: the provider truncates the context, the agent works with half a file, and the run still ends with exit code 0.
+
+**What you get.**
+
+- Four tools over plain stdin/stdout - read, write, run, and the agent loop itself.
+- Full history on every model call - the context is never quietly trimmed.
+- Explicit failure when a provider cuts a response - a truncated answer is an error, not a result.
+- Append-only JSONL sessions - the whole run is replayable after the fact.
+- One static Go binary, no runtime dependencies - the same behaviour in a container and on a laptop.
+- Any OpenAI-compatible endpoint, local models included.
+
+
 <div align="center">
   <img src="docs/readme/demo.gif" alt="UNCUT lossless proof: six recorded checks pass, including complete byte transport and explicit rejection of provider truncation" width="100%">
   <p><sub>Six recorded scenarios against a deterministic local provider. <a href="bench/results/windows-amd64-proof.json">Raw results</a> · <a href="bench/README.md">Run it yourself</a>. Transport checks, not a model-quality benchmark.</sub></p>
