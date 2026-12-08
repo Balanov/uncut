@@ -14,7 +14,7 @@
     <a href="https://github.com/Balanov/uncut/actions/workflows/ci.yml"><img src="https://github.com/Balanov/uncut/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
     <a href="https://github.com/Balanov/uncut/releases/latest"><img src="https://img.shields.io/github/v/release/Balanov/uncut" alt="Latest release"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
-    <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.26+"></a>
+    <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.26+"></a> <a href="https://github.com/Balanov/uncut"><img src="https://img.shields.io/github/stars/Balanov/uncut?style=social" alt="GitHub stars"></a>
   </p>
 </div>
 
@@ -58,7 +58,7 @@ The entire conversation is sent on every model call. File contents and combined 
 ### Linux
 
 ```sh
-VERSION=0.1.1
+VERSION=0.2.3
 ARCH=amd64  # Use arm64 on ARM64.
 curl -fSLo uncut "https://github.com/Balanov/uncut/releases/download/v${VERSION}/uncut-linux-${ARCH}"
 mkdir -p "$HOME/.local/bin"
@@ -72,7 +72,7 @@ Make sure `$HOME/.local/bin` is on your `PATH`.
 ### macOS
 
 ```sh
-VERSION=0.1.1
+VERSION=0.2.3
 ARCH=arm64  # Use amd64 on Intel.
 curl -fSLo uncut "https://github.com/Balanov/uncut/releases/download/v${VERSION}/uncut-darwin-${ARCH}"
 mkdir -p "$HOME/.local/bin"
@@ -84,7 +84,7 @@ uncut --version
 ### Windows PowerShell
 
 ```powershell
-$Version = "0.1.1"
+$Version = "0.2.3"
 $Arch = "amd64"  # Use arm64 on ARM64.
 $Dest = "$env:LOCALAPPDATA\Programs\UNCUT"
 New-Item -ItemType Directory -Force $Dest | Out-Null
@@ -100,7 +100,7 @@ Add `$Dest` to your user `PATH` to make UNCUT available in future terminals.
 Every release includes `checksums.txt`. For example, verify a Linux download with:
 
 ```sh
-VERSION=0.1.1
+VERSION=0.2.3
 ARCH=amd64
 curl -fSLO "https://github.com/Balanov/uncut/releases/download/v${VERSION}/checksums.txt"
 grep "uncut-linux-${ARCH}$" checksums.txt | sha256sum -c -
@@ -132,6 +132,8 @@ go build -trimpath -ldflags="-s -w" -o bin/uncut ./cmd/uncut
 
 On Windows, use `bin/uncut.exe` as the output path.
 
+**Track it.** [Star the repository](https://github.com/Balanov/uncut) if the harness does its job · [Releases](https://github.com/Balanov/uncut/releases) · [Changelog](CHANGELOG.md) · [Website](https://balanov.pro/uncut/)
+
 ## Quick start
 
 Set a model and API key:
@@ -145,7 +147,7 @@ uncut "Inspect this repository and fix the failing tests"
 For an OpenAI-compatible provider, also set its base URL:
 
 ```sh
-export UNCUT_BASE_URL="https://openrouter.ai/api/v1"
+export UNCUT_BASE_URL="https://your-provider.example/api/v1"
 ```
 
 For a local Ollama server with an installed tool-capable model (this exact setup was smoke-tested with `qwen3:8b`):
