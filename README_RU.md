@@ -44,7 +44,7 @@ uncut "Проверь репозиторий и исправь падающие 
 Для OpenAI-совместимого провайдера задайте адрес:
 
 ```sh
-export UNCUT_BASE_URL="https://openrouter.ai/api/v1"
+export UNCUT_BASE_URL="https://your-provider.example/api/v1"
 ```
 
 Для локальной Ollama с установленной tool-capable моделью:
@@ -110,5 +110,7 @@ python bench/proof.py ./bin/uncut
 ## Документация
 
 [Полный английский README](README.md) · [Установка](README.md#install) · [Конфигурация](README.md#configuration) · [Коды выхода](README.md#exit-codes) · [Безопасность](README.md#safety) · [Разработка](README.md#develop)
+
+**Следите за проектом.** [Поставьте звезду](https://github.com/Balanov/uncut), если инструмент работает · [Релизы](https://github.com/Balanov/uncut/releases) · [История изменений](CHANGELOG.md) · [Сайт](https://balanov.pro/uncut/)
 
 [MIT](LICENSE): форкайте, изменяйте и публикуйте свои версии.
