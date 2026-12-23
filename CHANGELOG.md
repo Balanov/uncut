@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.2.4] - 2026-12-23
+
+### Changed
+
+- The install instructions name the shipped version 0.2.4 on Linux, macOS and Windows, and the checksum
+  example follows the same release.
+- The Go package page shows the current README again, with the stars badge and the track links.
+
 ## [0.2.3] — 2026-11-25
 
 ### Fixed
