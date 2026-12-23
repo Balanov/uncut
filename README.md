@@ -58,7 +58,7 @@ The entire conversation is sent on every model call. File contents and combined 
 ### Linux
 
 ```sh
-VERSION=0.2.3
+VERSION=0.2.4
 ARCH=amd64  # Use arm64 on ARM64.
 curl -fSLo uncut "https://github.com/Balanov/uncut/releases/download/v${VERSION}/uncut-linux-${ARCH}"
 mkdir -p "$HOME/.local/bin"
@@ -72,7 +72,7 @@ Make sure `$HOME/.local/bin` is on your `PATH`.
 ### macOS
 
 ```sh
-VERSION=0.2.3
+VERSION=0.2.4
 ARCH=arm64  # Use amd64 on Intel.
 curl -fSLo uncut "https://github.com/Balanov/uncut/releases/download/v${VERSION}/uncut-darwin-${ARCH}"
 mkdir -p "$HOME/.local/bin"
@@ -84,7 +84,7 @@ uncut --version
 ### Windows PowerShell
 
 ```powershell
-$Version = "0.2.3"
+$Version = "0.2.4"
 $Arch = "amd64"  # Use arm64 on ARM64.
 $Dest = "$env:LOCALAPPDATA\Programs\UNCUT"
 New-Item -ItemType Directory -Force $Dest | Out-Null
@@ -100,7 +100,7 @@ Add `$Dest` to your user `PATH` to make UNCUT available in future terminals.
 Every release includes `checksums.txt`. For example, verify a Linux download with:
 
 ```sh
-VERSION=0.2.3
+VERSION=0.2.4
 ARCH=amd64
 curl -fSLO "https://github.com/Balanov/uncut/releases/download/v${VERSION}/checksums.txt"
 grep "uncut-linux-${ARCH}$" checksums.txt | sha256sum -c -
