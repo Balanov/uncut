@@ -1,0 +1,26 @@
+{
+  "suite": "uncut-startup-v1",
+  "measured_at_utc": "2026-12-28T05:51:49.949067+00:00",
+  "method": "wall time of --version subprocess; warm OS caches; interleaved candidates",
+  "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "processor": "",
+  "logical_cpus": 4,
+  "python": "3.15.3",
+  "results": [
+    {
+      "name": "uncut",
+      "executable": "/home/runner/work/uncut/uncut/uncut",
+      "version": "uncut 0.2.4",
+      "executable_bytes": 6471945,
+      "footprint_bytes": 6471945,
+      "footprint_path": "/home/runner/work/uncut/uncut/uncut",
+      "runs": 100,
+      "warmups": 5,
+      "min_ms": 1.425,
+      "median_ms": 1.586,
+      "p95_ms": 1.681,
+      "max_ms": 1.819
+    }
+  ]
+}
