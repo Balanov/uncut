@@ -159,7 +159,7 @@ export UNCUT_MODEL="qwen3:8b"
 uncut "Explain this repository"
 ```
 
-No API key is required by default for local endpoints. In PowerShell, set variables with `$env:UNCUT_BASE_URL = "..."` and `$env:UNCUT_MODEL = "..."`. Replace the example model with one actually installed on your machine; tool-call behavior depends on the model.
+No API key is required by default for local endpoints. In PowerShell, set variables with `$env:UNCUT_BASE_URL = "..."` and `$env:UNCUT_MODEL = "..."`. Replace the example model with one actually installed on your machine; tool-call behavior depends on the model. See the [Ollama quickstart](docs/ollama.md) for a step-by-step setup.
 
 ### Unix pipelines
 
