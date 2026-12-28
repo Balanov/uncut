@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -23,6 +24,49 @@ func emptyStdin(t *testing.T) *os.File {
 	}
 	t.Cleanup(func() { reader.Close() })
 	return reader
+}
+
+func TestReadmeSessionExample(t *testing.T) {
+	readme, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, section, ok := strings.Cut(string(readme), "### Sessions")
+	if !ok {
+		t.Fatal("missing Sessions section")
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	_, block, found := strings.Cut(section, "```jsonl\n")
+	records, _, closed := strings.Cut(block, "\n```")
+	if !found || !closed {
+		t.Fatal("missing JSONL example in Sessions")
+	}
+
+	// Read the example through the same decoder used by --session.
+	path := filepath.Join(t.TempDir(), "work.jsonl")
+	if err := os.WriteFile(path, []byte(records+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	session, err := harness.OpenSession(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	messages := session.Messages()
+	want := []string{"user", "assistant", "tool", "assistant"}
+	if len(messages) != len(want) {
+		t.Fatalf("got %d records, want %d", len(messages), len(want))
+	}
+	for i, msg := range messages {
+		if msg.Role != want[i] {
+			t.Errorf("record %d: got role %q, want %q", i+1, msg.Role, want[i])
+		}
+	}
+	calls := messages[1].ToolCalls
+	result := messages[2]
+	if len(calls) != 1 || result.ToolCallID == "" || result.ToolCallID != calls[0].ID || result.Name != calls[0].Function.Name {
+		t.Fatal("tool result does not match the assistant's call")
+	}
 }
 
 func TestRunPlainOutput(t *testing.T) {

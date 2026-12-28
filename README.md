@@ -185,7 +185,29 @@ uncut --session .uncut/work.jsonl "Start the refactor"
 uncut --session .uncut/work.jsonl "Continue with the tests"
 ```
 
-If the file exists, UNCUT resumes its complete history. New messages are appended and synced after each step. A model step that UNCUT rejects — provider truncation, a tool call without an id or name, or an empty message — is not written to the session, so a failed run never leaves a session that the next run cannot resume. Invalid or partial records cause an explicit error; they are never discarded to make a session load.
+Pass the same `--session` path to resume. UNCUT loads the whole file, including the original system message. It appends and syncs each new record without rewriting earlier records.
+
+Each line is a JSON object with a format version (`v`) and a `message`. This excerpt shows a request, a tool call, its result, and the final answer.
+
+```jsonl
+{"v":1,"message":{"role":"user","content":"What is in status.txt?"}}
+{"v":1,"message":{"role":"assistant","tool_calls":[{"id":"call_1","type":"function","function":{"name":"read_file","arguments":"{\"path\":\"status.txt\"}"}}]}}
+{"v":1,"message":{"role":"tool","content":"ready\n","tool_call_id":"call_1","name":"read_file"}}
+{"v":1,"message":{"role":"assistant","content":"The file contains ready followed by a newline."}}
+```
+
+Only `role` is always present in `message`. Empty optional fields are omitted.
+
+| Field | Meaning |
+| --- | --- |
+| `role` | `system`, `user`, `assistant`, or `tool` |
+| `content` | Message text or tool output |
+| `tool_calls` | Calls requested by the assistant. Each has an `id`, a `type`, and a `function` with a `name` and JSON-encoded `arguments` string. |
+| `tool_call_id` | Matches a tool result to the corresponding call's `id` |
+| `name` | Name of the tool that returned the result |
+| `reasoning_content` | Reasoning text supplied by the provider, if present |
+
+UNCUT rejects invalid or partial records on load. It does not save rejected model steps, such as a truncated answer, a tool call missing its ID or name, or an empty message.
 
 Session files can contain source code, command output, and secrets. Store them accordingly and do not commit them accidentally.
 
