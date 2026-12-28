@@ -161,6 +161,12 @@ uncut "Explain this repository"
 
 No API key is required by default for local endpoints. In PowerShell, set variables with `$env:UNCUT_BASE_URL = "..."` and `$env:UNCUT_MODEL = "..."`. Replace the example model with one actually installed on your machine; tool-call behavior depends on the model.
 
+### Project instructions (AGENTS.md)
+
+UNCUT looks for `AGENTS.md` in the workspace root (the current directory or the directory you pass to `--cwd`). If the file exists, UNCUT appends its contents to the system prompt. Invalid UTF-8 stops the run with exit code 1 before the first model request.
+
+Use `uncut --no-agents "Review this diff"` to skip the file for one run.
+
 ### Unix pipelines
 
 ```sh

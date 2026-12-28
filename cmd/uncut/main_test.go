@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -33,6 +34,24 @@ func TestRunPlainOutput(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"-model", "test", "-base-url", server.URL, "-cwd", t.TempDir(), "-no-agents", "hello"}, emptyStdin(t), &stdout, &stderr)
 	if code != 0 || stdout.String() != "ok\n" || stderr.String() != "" {
+		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestInvalidAgentsFile(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "AGENTS.md"), []byte{0xff}, 0600); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Error("unexpected model request")
+		http.Error(w, "unexpected request", http.StatusBadRequest)
+	}))
+	defer server.Close()
+
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"-model", "test", "-base-url", server.URL, "-cwd", dir, "hello"}, emptyStdin(t), &stdout, &stderr)
+	if code != 1 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "AGENTS.md is not valid UTF-8") {
 		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 }
