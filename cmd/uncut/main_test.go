@@ -2,10 +2,13 @@ package main
 
 import (
 	"bytes"
+	"debug/buildinfo"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -77,5 +80,44 @@ func TestHelpExitsSuccessfully(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"-help"}, emptyStdin(t), &stdout, &stderr); code != 0 {
 		t.Fatalf("help exit code %d", code)
+	}
+}
+
+// Exercise the actual linker flag and compare a normal binary with its embedded
+// build info, rather than relying on the version of the test executable.
+func TestBuiltVersion(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		ldflags string
+		want    string
+	}{
+		{name: "build info"},
+		{name: "linker override", ldflags: "-X main.version=9.9.9", want: "9.9.9"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			binary := filepath.Join(t.TempDir(), "uncut.exe")
+			args := []string{"build", "-o", binary}
+			if tc.ldflags != "" {
+				args = append(args, "-ldflags", tc.ldflags)
+			}
+			args = append(args, ".")
+			if output, err := exec.Command("go", args...).CombinedOutput(); err != nil {
+				t.Fatalf("go build: %v: %s", err, output)
+			}
+			want := tc.want
+			if want == "" {
+				info, err := buildinfo.ReadFile(binary)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want = info.Main.Version
+			}
+			var stdout, stderr bytes.Buffer
+			cmd := exec.Command(binary, "--version")
+			cmd.Stdout, cmd.Stderr = &stdout, &stderr
+			if err := cmd.Run(); err != nil || stdout.String() != "uncut "+want+"\n" || stderr.Len() != 0 {
+				t.Fatalf("--version: err=%v stdout=%q stderr=%q, want %q", err, stdout.String(), stderr.String(), "uncut "+want+"\n")
+			}
+		})
 	}
 }
