@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- `uncut --version` reports the version supplied by the release build, or falls back to Go module build information for other builds, instead of reporting a hardcoded release.
+
 ## [0.2.4] - 2026-12-23
 
 ### Changed
