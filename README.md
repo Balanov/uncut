@@ -189,6 +189,20 @@ If the file exists, UNCUT resumes its complete history. New messages are appende
 
 Session files can contain source code, command output, and secrets. Store them accordingly and do not commit them accidentally.
 
+## Exit codes
+
+In plain text mode, scripts can read the answer from stdout and diagnostics from stderr.
+
+| Code | Trigger | stdout | stderr |
+| --- | --- | --- | --- |
+| `0` | Success, `--version` or `--help` | Final answer, version, or nothing for help | Help text for `--help`, otherwise empty |
+| `1` | Runtime failure, such as an unreadable session file or a provider error | Empty | Error message |
+| `2` | Invalid usage, such as an unknown flag, missing model or empty prompt | Empty | Usage text and any input diagnostic |
+| `3` | Provider truncated the response (`finish_reason` of `length` or `max_tokens`) | Empty. No partial answer is printed. | Truncation error |
+| `4` | Reached `--max-steps` before a final answer | Empty | Step limit error |
+
+With `--json`, stdout carries [JSONL events](#jsonl-events). Once the event stream is enabled, failures end it with an `error` event on stdout. Earlier failures, including usage errors, still go to stderr.
+
 ## Configuration
 
 | Environment variable | Purpose | Default |
@@ -224,16 +238,6 @@ Useful flags:
 File paths must stay inside the workspace. A path that reaches outside it through a symlink or a Windows junction is refused, not followed. `run_command` uses `/bin/sh -c` on Unix and `cmd.exe /D /S /C` on Windows.
 
 Some Windows utilities can emit UTF-16 or code-page output rather than UTF-8. UNCUT rejects that output instead of guessing a conversion; configure commands to emit UTF-8 when possible.
-
-## Exit codes
-
-| Code | Meaning |
-| --- | --- |
-| `0` | Successful final answer |
-| `1` | Provider, I/O, session, or execution error |
-| `2` | Invalid command-line usage |
-| `3` | Provider returned `finish_reason=length` or `max_tokens`; partial answer rejected |
-| `4` | `--max-steps` reached before a final answer |
 
 ## What “lossless” means
 
