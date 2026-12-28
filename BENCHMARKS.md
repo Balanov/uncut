@@ -28,7 +28,7 @@ Raw data: [windows-amd64-startup.json](bench/results/windows-amd64-startup.json)
 
 On a GitHub Actions `ubuntu-latest` runner (x86_64, 4 logical CPUs,
 Linux 7.0.0-1021-aws, glibc 2.43, Python 3.15.3), the benchmark ran
-`uncut 0.2.4 --version` 5 times to warm up, then measured 100 launches.
+`./uncut --version` (uncut 0.2.4) 5 times to warm up, then measured 100 launches.
 Each sample includes Python's subprocess overhead and measures elapsed
 time until the command exits, with warm OS caches.
 
