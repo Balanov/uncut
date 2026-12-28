@@ -32,6 +32,15 @@ Add a regression test for every fixed behavior. Keep tests deterministic; do not
 
 Measure the narrow claim you want to make. Include exact versions, OS, hardware, runtime, commands, sample counts, and raw output. Distinguish warm process launch from cold start, package size from total installation size, and CLI latency from end-to-end model latency. Do not claim superior coding quality without a suitable model evaluation.
 
+## Changelog
+
+The [changelog](CHANGELOG.md) is the single source of truth for release history. Keep it in sync with the code.
+
+- Unreleased holds changes that are not shipped yet. Add your change under `## Unreleased` before you open a pull request. Include user-visible behavior changes, bug fixes, and documentation users rely on. Skip refactors and internal-only changes.
+- Use the same `### Added`, `### Changed`, `### Fixed`, and `### Removed` groups as the released versions. Write one bullet per user-visible change.
+- A released version is dated. Promote `## Unreleased` to a heading in the current format: `## [X.Y.Z] - YYYY-MM-DD`. Keep the version in brackets and the date in ISO format. Leave the headings of older entries as they are.
+- Credit a contributor with one final bullet in the relevant `###` group, using this exact wording: `- Thanks @handle for this change.` Add one line per contributor. Do not add a separate contributors section.
+
 ## Pull requests
 
 Explain the user-visible behavior, the evidence, and any trade-offs. Small PRs are easier to review. If you maintain a fork with a different contract, say so prominently so users do not confuse its behavior with UNCUT's lossless default.
