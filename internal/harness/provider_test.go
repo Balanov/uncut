@@ -6,8 +6,43 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"reflect"
+	"strings"
 	"testing"
 )
+
+func TestDocumentedRequestFields(t *testing.T) {
+	doc, err := os.ReadFile("../../docs/providers.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, section, ok := strings.Cut(string(doc), "## Request body")
+	if !ok {
+		t.Fatal("missing Request body section")
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	_, block, ok := strings.Cut(section, "```json")
+	body, _, closed := strings.Cut(block, "```")
+	if !ok || !closed {
+		t.Fatal("missing JSON example in Request body")
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(body), &fields); err != nil {
+		t.Fatal(err)
+	}
+	request := reflect.TypeFor[CompletionRequest]()
+	for i := 0; i < request.NumField(); i++ {
+		name, _, _ := strings.Cut(request.Field(i).Tag.Get("json"), ",")
+		if _, ok := fields[name]; !ok {
+			t.Errorf("missing request field %q in docs/providers.md", name)
+		}
+		delete(fields, name)
+	}
+	for name := range fields {
+		t.Errorf("unexpected request field %q in docs/providers.md", name)
+	}
+}
 
 func TestOpenAIProviderRequest(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
