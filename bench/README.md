@@ -1,6 +1,6 @@
 # Reproduce the checks
 
-Both scripts use only the Python 3 standard library. They do not need API keys or make model calls. The proof provider listens only on an ephemeral loopback port.
+All scripts use only the Python 3 standard library. They do not need API keys or make model calls. The proof provider listens only on an ephemeral loopback port.
 
 ## Lossless proof
 
@@ -30,6 +30,14 @@ The scripted provider checks exact request messages for:
 6. Explicit rejection of invalid UTF-8 instead of byte replacement.
 
 These are deterministic transport tests, not model evals.
+
+## Implementation line count
+
+```sh
+python bench/lines.py
+```
+
+The script counts the lines of every Go file that is not a test and exits with status 1 when `README.md` quotes another number. Its header states what counts as a line. CI runs it, so a change to the sources updates the number in the same pull request.
 
 ## Process launch and footprint
 
