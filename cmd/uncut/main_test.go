@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -77,5 +78,35 @@ func TestHelpExitsSuccessfully(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"-help"}, emptyStdin(t), &stdout, &stderr); code != 0 {
 		t.Fatalf("help exit code %d", code)
+	}
+}
+
+func TestREADMEExitCodes(t *testing.T) {
+	readme, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, section, ok := strings.Cut(strings.ReplaceAll(string(readme), "\r\n", "\n"), "\n## Exit codes\n")
+	if !ok {
+		t.Fatal("README.md is missing the Exit codes section")
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	source, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// run returns literals, passes codes to fail, or sets code after a runner error.
+	pattern := regexp.MustCompile(`(?m)^\s*(?:return (?:fail\(.*?, )?|code :?= )([0-9]+)\b`)
+	codes := pattern.FindAllSubmatch(source, -1)
+	if len(codes) == 0 {
+		t.Fatal("no exit codes found in main.go")
+	}
+	for _, match := range codes {
+		row := "| `" + string(match[1]) + "` |"
+		_, text, found := strings.Cut(section, "\n"+row)
+		line, _, _ := strings.Cut(text, "\n")
+		if !found || strings.Count(line, "|") != 3 {
+			t.Fatalf("README.md must describe the trigger, stdout and stderr for exit code %s", match[1])
+		}
 	}
 }
