@@ -132,6 +132,10 @@ go build -trimpath -ldflags="-s -w" -o bin/uncut ./cmd/uncut
 
 On Windows, use `bin/uncut.exe` as the output path.
 
+`uncut --version` reports the release version embedded at build time, or the Go
+module version for other builds, which may be a VCS-derived version or `(devel)`.
+For a custom build, pass `-ldflags="-X main.version=9.9.9"` to `go build`.
+
 **Track it.** [Star the repository](https://github.com/Balanov/uncut) if the harness does its job · [Releases](https://github.com/Balanov/uncut/releases) · [Changelog](CHANGELOG.md) · [Website](https://balanov.pro/uncut/)
 
 ## Quick start
