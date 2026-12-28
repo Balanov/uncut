@@ -6,8 +6,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Balanov/uncut/internal/harness"
 )
@@ -77,5 +79,113 @@ func TestHelpExitsSuccessfully(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"-help"}, emptyStdin(t), &stdout, &stderr); code != 0 {
 		t.Fatalf("help exit code %d", code)
+	}
+}
+
+// TestReadmeFlagTable keeps the "Flags" table in README.md in step with the
+// FlagSet: every flag has one row, and every default in the table is the one
+// the FlagSet defines.
+func TestReadmeFlagTable(t *testing.T) {
+	for _, name := range []string{"UNCUT_MODEL", "UNCUT_BASE_URL", "OPENAI_BASE_URL"} {
+		t.Setenv(name, "")
+	}
+	invocationDir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"-help"}, emptyStdin(t), &stdout, &stderr); code != 0 {
+		t.Fatalf("help exit code %d", code)
+	}
+	// PrintDefaults writes "  -name type" and then the usage, which ends in
+	// "(default value)" unless the default is the zero value.
+	defaults := map[string]string{}
+	var current string
+	for _, line := range strings.Split(stderr.String(), "\n") {
+		if fields := strings.Fields(line); strings.HasPrefix(line, "  -") && len(fields) > 0 {
+			current = strings.TrimPrefix(fields[0], "-")
+			defaults[current] = ""
+			line = strings.Join(fields[1:], " ")
+		}
+		if current == "" {
+			continue
+		}
+		if i := strings.LastIndex(line, "(default "); i >= 0 {
+			value := strings.TrimSuffix(line[i+len("(default "):], ")")
+			if unquoted, err := strconv.Unquote(value); err == nil {
+				value = unquoted
+			}
+			defaults[current] = value
+		}
+	}
+	if len(defaults) == 0 {
+		t.Fatalf("no flags in help output: %q", stderr.String())
+	}
+
+	readme, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	section := string(readme)
+	start := strings.Index(section, "### Flags")
+	if start < 0 {
+		t.Fatal("README.md has no Flags section")
+	}
+	section = section[start:]
+	if end := strings.Index(section[len("### Flags"):], "\n#"); end >= 0 {
+		section = section[:len("### Flags")+end]
+	}
+	rows := map[string]string{}
+	for _, line := range strings.Split(section, "\n") {
+		cells := strings.Split(strings.Trim(line, "| "), "|")
+		if len(cells) < 2 || !strings.HasPrefix(strings.TrimSpace(cells[0]), "`--") {
+			continue
+		}
+		name := strings.Fields(strings.Trim(strings.TrimSpace(cells[0]), "`"))[0]
+		name = strings.TrimPrefix(name, "--")
+		if _, seen := rows[name]; seen {
+			t.Errorf("README.md lists --%s twice", name)
+		}
+		rows[name] = strings.TrimSpace(cells[1])
+	}
+
+	for name, want := range defaults {
+		cell, ok := rows[name]
+		if !ok {
+			t.Errorf("README.md Flags table has no row for --%s", name)
+			continue
+		}
+		got, literal := strings.CutPrefix(cell, "`")
+		got = strings.TrimSuffix(got, "`")
+		switch {
+		case cell == "current directory":
+			if want != invocationDir {
+				t.Errorf("--%s: README says the current directory, FlagSet default is %q", name, want)
+			}
+		case !literal:
+			if want != "" {
+				t.Errorf("--%s: README default %q, FlagSet default %q", name, cell, want)
+			}
+		case want == "":
+			if got != "0" && got != "false" {
+				t.Errorf("--%s: README default %q, FlagSet has no default", name, got)
+			}
+		default:
+			wantDuration, errWant := time.ParseDuration(want)
+			gotDuration, errGot := time.ParseDuration(got)
+			if errWant == nil && errGot == nil {
+				if wantDuration != gotDuration {
+					t.Errorf("--%s: README default %s, FlagSet default %s", name, got, want)
+				}
+			} else if got != want {
+				t.Errorf("--%s: README default %q, FlagSet default %q", name, got, want)
+			}
+		}
+	}
+	for name := range rows {
+		if _, ok := defaults[name]; !ok {
+			t.Errorf("README.md Flags table lists --%s, which the FlagSet does not define", name)
+		}
 	}
 }
