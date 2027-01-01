@@ -24,6 +24,32 @@ The UNCUT footprint is its complete executable. Pi's footprint is the full local
 
 Raw data: [windows-amd64-startup.json](bench/results/windows-amd64-startup.json). Reproduction commands: [bench/README.md](bench/README.md).
 
+## Linux CLI startup
+
+On a GitHub Actions `ubuntu-latest` runner (x86_64, 4 logical CPUs,
+Linux 7.0.0-1021-aws, glibc 2.43, Python 3.15.3), the benchmark ran
+`./uncut --version` (uncut 0.2.4) 5 times to warm up, then measured 100 launches.
+Each sample includes Python's subprocess overhead and measures elapsed
+time until the command exits, with warm OS caches.
+
+| Minimum | Median | 95th percentile | Maximum |
+| ---: | ---: | ---: | ---: |
+| 1.425 ms | 1.586 ms | 1.681 ms | 1.819 ms |
+
+From the repository root, reproduce the measurement with:
+
+```bash
+go build -trimpath -ldflags="-s -w" -o ./uncut ./cmd/uncut
+python bench/startup.py \
+  --candidate uncut=./uncut \
+  --warmups 5 \
+  --runs 100 \
+  --output linux-startup.json
+```
+
+The CI job uploads `linux-startup.json` as the `linux-startup` artifact.
+[Raw JSON for this run](bench/results/linux-startup.json) · [GitHub Actions run](https://github.com/seneca-c137/uncut/actions/runs/52234767793)
+
 ## Linux amd64 artifact sizes
 
 Local UNCUT 0.1.1 was cross-built on the same Windows machine with `CGO_ENABLED=0`, `GOOS=linux`, `GOARCH=amd64`, and the flags above. The fx artifact is the official `fx-linux-x86_64.tar.gz` from release 0.0.16; its published archive SHA-256 matched before extraction.
