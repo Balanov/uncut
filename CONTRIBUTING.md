@@ -32,6 +32,28 @@ Add a regression test for every fixed behavior. Keep tests deterministic; do not
 
 Measure the narrow claim you want to make. Include exact versions, OS, hardware, runtime, commands, sample counts, and raw output. Distinguish warm process launch from cold start, package size from total installation size, and CLI latency from end-to-end model latency. Do not claim superior coding quality without a suitable model evaluation.
 
+## Changelog
+
+Add an entry to [CHANGELOG.md](CHANGELOG.md) when a change is visible to users. Changes to tests, CI or internal code do not need one.
+
+`## Unreleased` stays at the top and collects what is merged but not yet in a release. Put your entry there, under `### Added`, `### Changed` or `### Fixed`; create the subheading if it is missing. Do not edit a released version.
+
+At release time the maintainer moves these entries under a new heading with the version and the date, and leaves `## Unreleased` empty:
+
+```md
+## Unreleased
+
+## [0.2.5] - 2027-01-15
+
+### Fixed
+
+- `read_file` reports a missing file by its workspace path. Thanks to @octocat (#123).
+```
+
+A released heading is `## [X.Y.Z] - YYYY-MM-DD`: the version in brackets without `v`, a plain hyphen and an ISO date. Some older headings differ; they stay as they are.
+
+To credit a contributor, end the entry with `Thanks to @username (#PR).`, using their GitHub name and the number of the pull request.
+
 ## Pull requests
 
 Explain the user-visible behavior, the evidence, and any trade-offs. Small PRs are easier to review. If you maintain a fork with a different contract, say so prominently so users do not confuse its behavior with UNCUT's lossless default.
