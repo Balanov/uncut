@@ -37,6 +37,25 @@ verified. Use a disposable workspace for manual checks: UNCUT shell tools run
 without a sandbox. A live request can incur provider charges. Do not put real
 keys in commands you share, Git commits, fixtures, logs, or bug reports.
 
+## Troubleshooting
+
+`ProviderError` keeps the upstream HTTP status code and response body. Read
+the body first. For example, a 404 can name a missing model even when the
+route is correct.
+
+These shell checks run offline. They assume the environment settings above.
+If you passed `--model` or `--base-url`, compare those values instead. For the
+two `grep` checks, save only the redacted error text in `error.txt`. No match
+means the provider may use different wording.
+
+| HTTP | Likely cause and fix | Local check |
+| --- | --- | --- |
+| 400 | The model rejected a request field. If the error names tools, choose a model that supports tool calls. | `grep -ioe 'tools' -e 'tool_choice' -e 'unsupported parameter' error.txt` |
+| 401 | The key is missing or invalid. Set it in the shell that starts UNCUT. A stale UNCUT key takes precedence over the OpenAI fallback. | `if [ -n "$UNCUT_API_KEY" ]; then echo UNCUT_API_KEY; elif [ -n "$OPENAI_API_KEY" ]; then echo OPENAI_API_KEY; else echo missing; fi` |
+| 403 | The project lacks access to the model. Compare this ID with the project's allowed models and select one it can use. | `printf 'model: %s\n' "$UNCUT_MODEL"` |
+| 404 | The base URL includes the completion route or lacks the API prefix. Compare the resulting URL with the provider's route and correct the prefix. | `base=${UNCUT_BASE_URL:-${OPENAI_BASE_URL:-https://api.openai.com/v1}}; while [ "$base" != "${base%/}" ]; do base=${base%/}; done; printf '%s/chat/completions\n' "$base"` |
+| 429 | A rate limit or quota blocked the request. Wait for the rate window to reset or check the project's remaining quota before retrying. | `grep -ioe 'insufficient_quota' -e 'rate.limit' -e 'quota' error.txt` |
+
 ## Failure behavior and local verification
 
 - HTTP failures preserve their status code and response body in `ProviderError`,
