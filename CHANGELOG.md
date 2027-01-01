@@ -10,6 +10,10 @@
 
 - README lists all ten command-line flags in one table, with the default of each and the environment variable it reads. A test fails when the table and the flags no longer match.
 
+### Fixed
+
+- `uncut --version` reports the version supplied by the release build, or falls back to Go module build information for other builds, instead of reporting a hardcoded release.
+
 ## [0.2.4] - 2026-12-23
 
 ### Changed

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -19,8 +20,20 @@ import (
 	"github.com/Balanov/uncut/internal/harness"
 )
 
-const version = "0.2.4"
+// version is set by the release build with -ldflags "-X main.version=...".
+var version string
+
 const defaultSystemPrompt = "You are a coding agent working in a local workspace. Use the available tools to complete the user's request. Inspect before editing. Run relevant checks. Do not claim success without evidence. File tools are scoped to the workspace; shell commands run from its root."
+
+func buildVersion() string {
+	if version != "" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
+		return info.Main.Version
+	}
+	return "unknown"
+}
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
@@ -58,7 +71,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if *showVersion {
-		fmt.Fprintf(stdout, "uncut %s\n", version)
+		fmt.Fprintf(stdout, "uncut %s\n", buildVersion())
 		return 0
 	}
 	if *model == "" || *maxSteps <= 0 || *maxTokens < 0 || *requestTimeout < 0 {
