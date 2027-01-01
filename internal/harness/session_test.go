@@ -104,3 +104,67 @@ func TestOpenSession_missingFinalNewline(t *testing.T) {
 		t.Fatalf("original record changed: %s", contents)
 	}
 }
+
+// An interrupted run can cut the last record short. Opening that file must name
+// the broken line, and the complete records before it must stay in the file so
+// that they can still be read.
+func TestOpenSession_truncatedLastRecord(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "session.jsonl")
+	session, err := OpenSession(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, message := range []Message{
+		{Role: "user", Content: "first"},
+		{Role: "assistant", Content: "second"},
+	} {
+		if err := session.Append(message); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := session.Close(); err != nil {
+		t.Fatal(err)
+	}
+	complete, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	truncated := string(complete) + `{"v":1,"message":{"role":"user","content":"thi`
+	if err := os.WriteFile(path, []byte(truncated), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	broken, err := OpenSession(path)
+	if err == nil {
+		broken.Close()
+		t.Fatalf("a truncated last record was accepted; got messages %+v", broken.Messages())
+	}
+	if !strings.Contains(err.Error(), "record 3 ") {
+		t.Fatalf("error does not name line 3: %v", err)
+	}
+
+	// The refusal must not touch the file: neither the broken line nor the
+	// records before it may disappear.
+	contents, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(contents) != truncated {
+		t.Fatalf("the refused session file changed: %q", contents)
+	}
+
+	// Without the broken line, the earlier records load again.
+	recovered := contents[:strings.LastIndexByte(string(contents), '\n')+1]
+	if err := os.WriteFile(path, recovered, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	resumed, err := OpenSession(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resumed.Close()
+	messages := resumed.Messages()
+	if len(messages) != 2 || messages[0].Content != "first" || messages[1].Content != "second" {
+		t.Fatalf("records before the broken line were lost: %+v", messages)
+	}
+}
