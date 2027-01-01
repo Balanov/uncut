@@ -4,7 +4,7 @@
 
 I built UNCUT to make the layer between an OpenAI-compatible model and a shell small enough to read and predictable to automate.
 
-It is a single static Go binary with four tools: read a whole file, write a whole file, replace exactly one match, and run a shell command. The implementation is 837 lines of Go excluding tests, with no third-party Go dependencies. It runs on Linux, macOS, and Windows.
+It is a single static Go binary with four tools: read a whole file, write a whole file, replace exactly one match, and run a shell command. The implementation is 888 lines of Go excluding tests, with no third-party Go dependencies. It runs on Linux, macOS, and Windows.
 
 The distinguishing behavior is simple: UNCUT sends the full conversation on every model call and does not truncate file contents or combined stdout/stderr. It does not auto-compact sessions. If a provider returns `finish_reason=length`, UNCUT exits 3 instead of printing a partial answer as success. If it exhausts the configured model steps, it exits 4.
 
