@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- README lists all ten command-line flags in one table, with the default of each and the environment variable it reads. A test fails when the table and the flags no longer match.
+
 ## [0.2.4] - 2026-12-23
 
 ### Changed
