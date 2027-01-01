@@ -83,14 +83,24 @@ uncut --version
 
 ### Windows PowerShell
 
+Choose the file for your processor. Use `uncut-windows-amd64.exe` on x64 or `uncut-windows-arm64.exe` on ARM64.
+
 ```powershell
 $Version = "0.2.4"
-$Arch = "amd64"  # Use arm64 on ARM64.
+$Asset = "uncut-windows-amd64.exe"  # On ARM64, set $Asset = "uncut-windows-arm64.exe"
+$Release = "https://github.com/Balanov/uncut/releases/download/v$Version"
 $Dest = "$env:LOCALAPPDATA\Programs\UNCUT"
 New-Item -ItemType Directory -Force $Dest | Out-Null
-Invoke-WebRequest -Uri "https://github.com/Balanov/uncut/releases/download/v$Version/uncut-windows-$Arch.exe" -OutFile "$Dest\uncut.exe"
-$env:Path = "$Dest;$env:Path"
-uncut --version
+Invoke-WebRequest -UseBasicParsing -Uri "$Release/$Asset" -OutFile "$Dest\$Asset"
+Invoke-WebRequest -UseBasicParsing -Uri "$Release/checksums.txt" -OutFile "$Dest\checksums.txt"
+$Hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "$Dest\$Asset").Hash
+if ((Get-Content -LiteralPath "$Dest\checksums.txt") -contains "$Hash  $Asset") {
+    Move-Item -LiteralPath "$Dest\$Asset" -Destination "$Dest\uncut.exe" -Force
+    $env:Path = "$Dest;$env:Path"
+    uncut --version
+} else {
+    throw "Checksum mismatch for $Asset"
+}
 ```
 
 Add `$Dest` to your user `PATH` to make UNCUT available in future terminals.
