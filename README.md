@@ -46,7 +46,7 @@ The entire conversation is sent on every model call. File contents and combined 
 - **Small and portable.** One statically linked Go binary, no runtime or third-party Go dependencies.
 - **Provider neutral.** Works with OpenAI-compatible Chat Completions endpoints, including local servers.
 - **Resumable.** Optional append-only JSONL sessions preserve every message and tool result.
-- **Forkable.** 837 lines of implementation Go, four tools, one provider protocol, one agent loop, MIT license.
+- **Forkable.** 1003 lines of implementation Go, four tools, one provider protocol, one agent loop, MIT license.
 
 <div align="center">
   <img src="docs/readme/proof.png" alt="The UNCUT agent loop and recorded proof: 442,400 bytes of file and prompt unchanged, 213,018 bytes of combined output unchanged, and exit 3 with zero partial stdout on provider truncation" width="100%">

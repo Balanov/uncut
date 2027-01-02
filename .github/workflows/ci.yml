@@ -25,6 +25,8 @@ jobs:
           python-version: "3.x"
       - run: go test -count=1 ./...
       - run: go vet ./...
+      - name: Check the line count quoted in README.md
+        run: python bench/lines.py
       - name: Verify the lossless CLI contract
         run: |
           go build -o uncut-proof.exe ./cmd/uncut
