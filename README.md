@@ -229,6 +229,8 @@ A flag overrides the environment variable in its row. The environment variable s
 | `replace` | Replaces exactly one occurrence; zero or multiple matches fail |
 | `run_command` | Returns the exit code and complete combined stdout/stderr |
 
+[docs/tools.md](docs/tools.md) lists the arguments, results, and errors of each tool.
+
 File paths must stay inside the workspace. A path that reaches outside it through a symlink or a Windows junction is refused, not followed. `run_command` uses `/bin/sh -c` on Unix and `cmd.exe /D /S /C` on Windows.
 
 Some Windows utilities can emit UTF-16 or code-page output rather than UTF-8. UNCUT rejects that output instead of guessing a conversion; configure commands to emit UTF-8 when possible.
