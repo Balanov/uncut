@@ -132,6 +132,10 @@ go build -trimpath -ldflags="-s -w" -o bin/uncut ./cmd/uncut
 
 On Windows, use `bin/uncut.exe` as the output path.
 
+`uncut --version` reports the release version embedded at build time, or the Go
+module version for other builds, which may be a VCS-derived version or `(devel)`.
+For a custom build, pass `-ldflags="-X main.version=9.9.9"` to `go build`.
+
 **Track it.** [Star the repository](https://github.com/Balanov/uncut) if the harness does its job · [Releases](https://github.com/Balanov/uncut/releases) · [Changelog](CHANGELOG.md) · [Website](https://balanov.pro/uncut/)
 
 ## Quick start
@@ -203,18 +207,22 @@ Session files can contain source code, command output, and secrets. Store them a
 | `UNCUT_BASE_URL` | OpenAI-compatible base URL | `OPENAI_BASE_URL`, then `https://api.openai.com/v1` |
 | `UNCUT_API_KEY` | Bearer token | `OPENAI_API_KEY`, then no token |
 
-Useful flags:
+### Flags
 
-| Flag | Default | Meaning |
-| --- | --- | --- |
-| `--cwd <dir>` | current directory | Workspace for file tools and shell commands |
-| `--session <file>` | disabled | Create or resume an append-only JSONL session |
-| `--max-steps <n>` | `32` | Maximum model calls before exit code 4 |
-| `--max-tokens <n>` | provider default | Explicit provider output limit |
-| `--request-timeout <duration>` | `10m` | Per-request timeout; `0` disables it |
-| `--no-agents` | false | Do not read workspace `AGENTS.md` |
-| `--json` | false | Emit NDJSON events instead of only final text |
-| `--version` | — | Print version and exit |
+| Flag | Default | Environment variable | Meaning |
+| --- | --- | --- | --- |
+| `--model <id>` | none | `UNCUT_MODEL` | Model ID; required |
+| `--base-url <url>` | `https://api.openai.com/v1` | `UNCUT_BASE_URL`, then `OPENAI_BASE_URL` | OpenAI-compatible base URL |
+| `--cwd <dir>` | current directory | — | Workspace for file tools and shell commands |
+| `--session <file>` | none | — | Create or resume an append-only JSONL session |
+| `--max-steps <n>` | `32` | — | Maximum model calls before exit code 4 |
+| `--max-tokens <n>` | `0` | — | Explicit provider output limit; `0` uses the provider default |
+| `--request-timeout <duration>` | `10m` | — | Per-request timeout; `0` disables it |
+| `--json` | `false` | — | Emit NDJSON events instead of only final text |
+| `--no-agents` | `false` | — | Do not read workspace `AGENTS.md` |
+| `--version` | `false` | — | Print version and exit |
+
+A flag overrides the environment variable in its row. The environment variable supplies the default when it is set.
 
 `AGENTS.md` is read in full from the workspace root and added to the system prompt. On a resumed session, the original stored system message is reused.
 

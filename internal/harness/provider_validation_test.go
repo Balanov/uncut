@@ -24,6 +24,7 @@ func TestOpenAIProviderRejectsInvalidResponsesWithoutRetry(t *testing.T) {
 		{"invalid JSON", `{"choices":[`, "decode provider response"},
 		{"empty choices", `{"choices":[]}`, "provider returned no choices"},
 		{"missing choices", `{}`, "provider returned no choices"},
+		{"JSON array body", `[{"choices":[{"message":{"role":"assistant","content":"unexpected answer"}}]}]`, "decode provider response"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var requests atomic.Int32
@@ -36,9 +37,12 @@ func TestOpenAIProviderRejectsInvalidResponsesWithoutRetry(t *testing.T) {
 			client := server.Client()
 			client.Timeout = 5 * time.Second
 			provider := &OpenAIProvider{BaseURL: server.URL + "/v1", Client: client}
-			_, err := provider.Complete(t.Context(), CompletionRequest{Model: "fixture-model"})
+			response, err := provider.Complete(t.Context(), CompletionRequest{Model: "fixture-model"})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("Complete error = %v, want %q", err, tc.want)
+			}
+			if len(response.Choices) != 0 {
+				t.Fatalf("Complete returned %d choices for a rejected response, want no answer text", len(response.Choices))
 			}
 			if tc.name == "invalid JSON" {
 				var syntaxError *json.SyntaxError
